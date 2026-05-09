@@ -216,17 +216,80 @@ bash ./scripts/classification/TimesNet.sh
 ```
 
 
+### TriAIR-MoTime 执行指南（本仓库新增）
+
+以下内容对应本仓库新增的 `task_name=motime` 流程。
+
+#### 1) 数据与特征准备
+
+请先准备如下目录（以 `PixelRec` 为例）：
+
+```text
+data/raw/PixelRec/
+├── ts.csv         # 列: item_id,date,value
+├── meta.csv       # 列: item_id + 元数据列
+└── (可选) text.csv / images/
+
+features/
+├── PixelRec_image.h5   # 可选（无图像时可缺失）
+└── PixelRec_text.h5    # 可选（无文本时可缺失）
+```
+
+说明：
+- 运行入口是 `run.py --task_name motime`，数据加载见 `data_provider/motime_loader.py`。
+- 若 `features/*.h5` 缺失，会自动走零向量占位，不会阻塞训练。
+
+#### 2) 分阶段训练（单数据集）
+
+默认数据集是 `PixelRec`，也可以传入其他子集（如 `Tianchi`）。
+
+```bash
+# Stage 1: TS 基线（PatchTST）
+bash scripts/motime/stage1_patchtst_pixelrec.sh PixelRec
+
+# Stage 1: TS 基线（WPMixer）
+bash scripts/motime/stage1_wpmixer_pixelrec.sh PixelRec
+
+# Stage 2: 简单多模态拼接基线
+bash scripts/motime/stage2_multi_patchtst_pixelrec.sh PixelRec
+
+# Stage 3: TriAIR（Reliability + Residual，无 Router）
+bash scripts/motime/stage3_triair_pixelrec.sh PixelRec
+
+# Stage 4: TriAIR（含 Expert Router）
+bash scripts/motime/stage4_triair_pixelrec.sh PixelRec
+```
+
+#### 3) 一键消融
+
+```bash
+# 对单个数据集执行主流程 + 关键消融
+bash scripts/motime/ablation_all.sh PixelRec
+```
+
+#### 4) 全数据集批量运行
+
+```bash
+bash scripts/motime/run_all_datasets.sh
+```
+
+默认会遍历：`PixelRec Tianchi TaobaoFashion AmazonReview MovieLens News WikiPeople VISUELLE`。
+
+#### 5) 结果汇总
+
+```bash
+python utils/results_aggregator.py --results_root results
+```
+
+输出文件：
+- `results/motime_summary.csv`
+- `results/motime_mse_table.tex`
+
 ### 开发自定义模型
 - 将模型文件放入 `./models`，可参考 `./models/Transformer.py`。
 - 在 `./scripts` 下创建对应的运行脚本。
 
 ### 注意事项：
-
-(1) 关于分类：由于我们在统一代码库中涵盖五大任务，各子任务的精度可能略有波动，但平均性能可复现（甚至略高）。复现用 checkpoint 可在 [此处](https://github.com/thuml/Time-Series-Library/issues/494) 下载。
-
-(2) 关于异常检测：有关异常检测调整策略的讨论见[这里](https://github.com/thuml/Anomaly-Transformer/issues/14)，核心是该调整策略对应事件级指标。
-
-### 查看项目文件结构：
 
 ```
 Time-Series-Library/

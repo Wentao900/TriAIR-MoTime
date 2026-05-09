@@ -1,7 +1,9 @@
 from data_provider.data_loader import Dataset_ETT_hour, Dataset_ETT_minute, Dataset_Custom, Dataset_M4, PSMSegLoader, \
     MSLSegLoader, SMAPSegLoader, SMDSegLoader, SWATSegLoader, UEAloader
 from data_provider.uea import collate_fn
+from data_provider.motime_loader import MoTimeDataset, collate_motime
 from torch.utils.data import DataLoader
+
 
 data_dict = {
     'ETTh1': Dataset_ETT_hour,
@@ -15,12 +17,12 @@ data_dict = {
     'SMAP': SMAPSegLoader,
     'SMD': SMDSegLoader,
     'SWAT': SWATSegLoader,
-    'UEA': UEAloader
+    'UEA': UEAloader,
+    'motime': MoTimeDataset,
 }
 
 
 def data_provider(args, flag):
-    Data = data_dict[args.data]
     timeenc = 0 if args.embed != 'timeF' else 1
 
     shuffle_flag = False if (flag == 'test' or flag == 'TEST') else True
@@ -28,10 +30,29 @@ def data_provider(args, flag):
     batch_size = args.batch_size
     freq = args.freq
 
+    if args.data == 'motime':
+        data_set = MoTimeDataset(
+            args=args,
+            root_path=args.root_path,
+            flag=flag,
+        )
+        print(flag, len(data_set))
+        data_loader = DataLoader(
+            data_set,
+            batch_size=batch_size,
+            shuffle=shuffle_flag,
+            num_workers=args.num_workers,
+            drop_last=drop_last,
+            collate_fn=collate_motime,
+        )
+        return data_set, data_loader
+
+    Data = data_dict[args.data]
+
     if args.task_name == 'anomaly_detection':
         drop_last = False
         data_set = Data(
-            args = args,
+            args=args,
             root_path=args.root_path,
             win_size=args.seq_len,
             flag=flag,
@@ -47,7 +68,7 @@ def data_provider(args, flag):
     elif args.task_name == 'classification':
         drop_last = False
         data_set = Data(
-            args = args,
+            args=args,
             root_path=args.root_path,
             flag=flag,
         )
@@ -65,7 +86,7 @@ def data_provider(args, flag):
         if args.data == 'm4':
             drop_last = False
         data_set = Data(
-            args = args,
+            args=args,
             root_path=args.root_path,
             data_path=args.data_path,
             flag=flag,

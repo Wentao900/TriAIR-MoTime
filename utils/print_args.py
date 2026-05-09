@@ -28,6 +28,20 @@ def print_args(args):
         print(f'  {"Anomaly Ratio:":<20}{args.anomaly_ratio:<20}')
         print()
 
+    if args.task_name == 'motime':
+        print("\033[1m" + "MoTime" + "\033[0m")
+        print(f'  {"Subset:":<20}{args.motime_subset:<20}{"Stage:":<20}{args.stage:<20}')
+        print(f'  {"Feat Root:":<20}{args.feat_root:<20}{"Hist Len:":<20}{args.hist_len:<20}')
+        print(f'  {"Meta Dim:":<20}{args.meta_dim:<20}{"d Reliability:":<20}{args.d_reliability:<20}')
+        print(f'  {"Detach Base:":<20}{args.detach_base:<20}{"Use Router:":<20}{args.use_router:<20}')
+        print(f'  {"Use Image:":<20}{args.use_image:<20}{"Use Text:":<20}{args.use_text:<20}')
+        print(f'  {"Use Meta:":<20}{args.use_meta:<20}{"Use Reliability:":<20}{args.use_reliability:<20}')
+        print(f'  {"Two Stage:":<20}{args.two_stage_training:<20}{"Base-only Epochs:":<20}{args.base_only_epochs:<20}')
+        print(f'  {"Res Alpha:":<20}{args.res_alpha:<20}{"Route Beta:":<20}{args.route_beta:<20}')
+        print(f'  {"Gamma LB:":<20}{args.gamma_lb:<20}{"Force Lambda:":<20}{args.force_lambda:<20}')
+        print(f'  {"Reliability Noise:":<20}{args.reliability_noise:<20}')
+        print()
+
     print("\033[1m" + "Model Parameters" + "\033[0m")
     print(f'  {"Top k:":<20}{args.top_k:<20}{"Num Kernels:":<20}{args.num_kernels:<20}')
     print(f'  {"Enc In:":<20}{args.enc_in:<20}{"Dec In:":<20}{args.dec_in:<20}')

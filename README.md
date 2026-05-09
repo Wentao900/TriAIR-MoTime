@@ -222,6 +222,76 @@ bash ./scripts/anomaly_detection/PSM/TimesNet.sh
 bash ./scripts/classification/TimesNet.sh
 ```
 
+### TriAIR-MoTime Execution Guide (Added in this repo)
+
+The following commands correspond to the newly added `task_name=motime` pipeline.
+
+#### 1) Data and feature layout
+
+Prepare directories like this (example: `PixelRec`):
+
+```text
+data/raw/PixelRec/
+├── ts.csv         # columns: item_id,date,value
+├── meta.csv       # columns: item_id + metadata columns
+└── (optional) text.csv / images/
+
+features/
+├── PixelRec_image.h5   # optional (can be missing for non-image datasets)
+└── PixelRec_text.h5    # optional (can be missing for non-text datasets)
+```
+
+Notes:
+- Entry point is `run.py --task_name motime`; loader is implemented in `data_provider/motime_loader.py`.
+- If `features/*.h5` is missing, training still runs with zero-vector placeholders.
+
+#### 2) Stage-by-stage training (single dataset)
+
+Default dataset is `PixelRec`; you can pass others (e.g., `Tianchi`).
+
+```bash
+# Stage 1: TS baseline (PatchTST)
+bash scripts/motime/stage1_patchtst_pixelrec.sh PixelRec
+
+# Stage 1: TS baseline (WPMixer)
+bash scripts/motime/stage1_wpmixer_pixelrec.sh PixelRec
+
+# Stage 2: Simple multimodal concat baseline
+bash scripts/motime/stage2_multi_patchtst_pixelrec.sh PixelRec
+
+# Stage 3: TriAIR (Reliability + Residual, no Router)
+bash scripts/motime/stage3_triair_pixelrec.sh PixelRec
+
+# Stage 4: TriAIR (with Expert Router)
+bash scripts/motime/stage4_triair_pixelrec.sh PixelRec
+```
+
+#### 3) One-shot ablation
+
+```bash
+# Run main pipeline + key ablations for one dataset
+bash scripts/motime/ablation_all.sh PixelRec
+```
+
+#### 4) Run all datasets
+
+```bash
+bash scripts/motime/run_all_datasets.sh
+```
+
+Default dataset list:
+`PixelRec Tianchi TaobaoFashion AmazonReview MovieLens News WikiPeople VISUELLE`
+
+#### 5) Aggregate results
+
+```bash
+python utils/results_aggregator.py --results_root results
+```
+
+Outputs:
+- `results/motime_summary.csv`
+- `results/motime_mse_table.tex`
+
 ### Develop Your Own Model
 - Add the model file to the folder `./models`. You can follow the `./models/Transformer.py`.
 - Create the corresponding scripts under the folder `./scripts`.

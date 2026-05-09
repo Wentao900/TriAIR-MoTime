@@ -16,7 +16,7 @@ if __name__ == '__main__':
 
     # basic config
     parser.add_argument('--task_name', type=str, required=True, default='long_term_forecast',
-                        help='task name, options:[long_term_forecast, short_term_forecast, imputation, classification, anomaly_detection]')
+                        help='task name, options:[long_term_forecast, short_term_forecast, imputation, classification, anomaly_detection, motime]')
     parser.add_argument('--is_training', type=int, required=True, default=1, help='status')
     parser.add_argument('--model_id', type=str, required=True, default='test', help='model id')
     parser.add_argument('--model', type=str, required=True, default='Autoformer',
@@ -32,6 +32,28 @@ if __name__ == '__main__':
     parser.add_argument('--freq', type=str, default='h',
                         help='freq for time features encoding, options:[s:secondly, t:minutely, h:hourly, d:daily, b:business days, w:weekly, m:monthly], you can also use more detailed freq like 15min or 3h')
     parser.add_argument('--checkpoints', type=str, default='./checkpoints/', help='location of model checkpoints')
+
+    # MoTime
+    parser.add_argument('--motime_subset', type=str, default='PixelRec', help='MoTime subset name')
+    parser.add_argument('--feat_root', type=str, default='./features', help='root path for offline multimodal features')
+    parser.add_argument('--stage', type=int, default=1, help='MoTime training stage (1-4)')
+    parser.add_argument('--hist_len', type=int, default=112, help='history length for MoTime windows')
+    parser.add_argument('--meta_dim', type=int, default=8, help='meta feature dimension')
+    parser.add_argument('--d_reliability', type=int, default=32, help='reliability embedding dimension')
+    parser.add_argument('--detach_base', type=int, default=1, help='detach base forecast branch (0/1)')
+    parser.add_argument('--use_image', type=int, default=1, help='use image modality (0/1)')
+    parser.add_argument('--use_text', type=int, default=1, help='use text modality (0/1)')
+    parser.add_argument('--use_meta', type=int, default=1, help='use meta modality (0/1)')
+    parser.add_argument('--use_reliability', type=int, default=1, help='use reliability gate (0/1)')
+    parser.add_argument('--use_router', type=int, default=0, help='use expert router (0/1)')
+    parser.add_argument('--two_stage_training', type=int, default=0, help='enable two-stage training (0/1)')
+    parser.add_argument('--base_only_epochs', type=int, default=0, help='base-only epochs for two-stage training')
+    parser.add_argument('--res_alpha', type=float, default=0.1, help='residual loss weight for MoTime')
+    parser.add_argument('--route_beta', type=float, default=0.01, help='router entropy regularization weight for MoTime')
+    parser.add_argument('--gamma_lb', type=float, default=0.01, help='load-balance regularization weight for MoTime')
+    parser.add_argument('--force_lambda', type=float, default=-1.0, help='force residual gate value; <0 means disabled')
+
+    parser.add_argument('--reliability_noise', type=float, default=0.0, help='gaussian noise std for reliability embedding')
 
     # forecasting task
     parser.add_argument('--seq_len', type=int, default=96, help='input sequence length')
@@ -57,7 +79,7 @@ if __name__ == '__main__':
     parser.add_argument('--num_kernels', type=int, default=6, help='for Inception')
     parser.add_argument('--enc_in', type=int, default=7, help='encoder input size')
     parser.add_argument('--dec_in', type=int, default=7, help='decoder input size')
-    parser.add_argument('--c_out', type=int, default=7, help='output size')
+    parser.add_argument('--c_out', type=int, default=1, help='output size')
     parser.add_argument('--d_model', type=int, default=512, help='dimension of model')
     parser.add_argument('--n_heads', type=int, default=8, help='num of heads')
     parser.add_argument('--e_layers', type=int, default=2, help='num of encoder layers')
@@ -195,6 +217,9 @@ if __name__ == '__main__':
     elif args.task_name == 'zero_shot_forecast':
         from exp.exp_zero_shot_forecasting import Exp_Zero_Shot_Forecast
         Exp = Exp_Zero_Shot_Forecast
+    elif args.task_name == 'motime':
+        from exp.exp_motime import Exp_MoTime
+        Exp = Exp_MoTime
     else:
         from exp.exp_long_term_forecasting import Exp_Long_Term_Forecast
         Exp = Exp_Long_Term_Forecast
